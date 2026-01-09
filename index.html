@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCL Core Engine | Terminal Integrado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-primary: #10b981;
+            --brand-bg: #f8fafc;
+            --brand-dark: #0f172a;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--brand-bg);
+            color: var(--brand-dark);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .heading-font { font-family: 'Outfit', sans-serif; }
+        .mono-font { font-family: 'JetBrains Mono', monospace; }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .nav-link {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-link.active {
+            color: var(--brand-primary);
+            font-weight: 700;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: var(--brand-primary);
+            transition: width 0.3s;
+        }
+
+        .nav-link.active::after { width: 100%; }
+
+        .view-section { 
+            display: none; 
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .view-section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .status-pulse {
+            width: 8px;
+            height: 8px;
+            background: var(--brand-primary);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- BARRA DE NAVEGAÇÃO -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('home')">
+                <div class="w-10 h-10 bg-slate-950 rounded-xl flex items-center justify-center text-white font-black shadow-lg">CCL</div>
+                <div>
+                    <span class="heading-font font-extrabold text-xl block leading-none">Core <span class="text-emerald-500">Engine</span></span>
+                    <span class="text-[9px] uppercase tracking-widest font-bold text-slate-400">Sincronização Ativa</span>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-10 text-xs font-bold uppercase tracking-widest text-slate-500">
+                <span onclick="switchView('monitor')" class="nav-link" id="nav-monitor">Monitorização</span>
+                <span onclick="switchView('infra')" class="nav-link" id="nav-infra">Infraestrutura</span>
+                <span onclick="switchView('diario')" class="nav-link" id="nav-diario">Diário de Bordo</span>
+            </div>
+
+            <button onclick="toggleModal('panel-ops')" class="bg-slate-900 text-white px-5 py-2.5 rounded-full text-[10px] font-black uppercase tracking-tighter hover:bg-emerald-600 transition-all shadow-xl">Painel de Controlo</button>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto w-full px-6 py-10 flex-grow">
+        
+        <!-- SECÇÃO 01: HOME (JORNADA DO VISITANTE) -->
+        <section id="view-home" class="view-section active">
+            <header class="mb-12">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="status-pulse"></span>
+                    <span class="mono-font text-xs font-bold text-emerald-600 uppercase tracking-widest">Acesso Autorizado: Terminal Dala</span>
+                </div>
+                <h1 class="heading-font text-5xl font-extrabold text-slate-900 mb-4 tracking-tight">Guia Pessoal de Imersão.</h1>
+                <p class="text-slate-500 max-w-2xl text-lg leading-relaxed">Conecte-se ao ecossistema da CCL. Selecione o seu perfil operacional para sincronizar as camadas de dados do Core Engine.</p>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                <div class="lg:col-span-2">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
+                        <!-- Perfis Recompostos -->
+                        <div onclick="selectProfile('tech')" id="profile-tech" class="glass-card p-6 rounded-3xl cursor-pointer border-2 border-transparent hover:border-emerald-500 transition-all group">
+                            <div class="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-2xl mb-4 group-hover:bg-emerald-500 transition-colors">⚙️</div>
+                            <h3 class="heading-font font-bold text-lg">Mecânica de Precisão</h3>
+                            <p class="text-xs text-slate-500 mt-1">Foco em Inércia Mecânica e Sincronização de Fase.</p>
+                        </div>
+                        <div onclick="selectProfile('energy')" id="profile-energy" class="glass-card p-6 rounded-3xl cursor-pointer border-2 border-transparent hover:border-emerald-500 transition-all group">
+                            <div class="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-2xl mb-4 group-hover:bg-blue-500 transition-colors">⚡</div>
+                            <h3 class="heading-font font-bold text-lg">Engenharia Elétrica</h3>
+                            <p class="text-xs text-slate-500 mt-1">Monitorização de 60Hz e Carga Distribuída.</p>
+                        </div>
+                        <div onclick="selectProfile('infra')" id="profile-infra-card" class="glass-card p-6 rounded-3xl cursor-pointer border-2 border-transparent hover:border-emerald-500 transition-all group">
+                            <div class="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-2xl mb-4 group-hover:bg-amber-500 transition-colors">🏗️</div>
+                            <h3 class="heading-font font-bold text-lg">Bio-Infraestrutura</h3>
+                            <p class="text-xs text-slate-500 mt-1">Sistemas Térmicos e Arrefecimento Passivo.</p>
+                        </div>
+                        <div onclick="selectProfile('data')" id="profile-data" class="glass-card p-6 rounded-3xl cursor-pointer border-2 border-emerald-500 bg-emerald-50/20 group">
+                            <div class="w-12 h-12 bg-emerald-500 text-white rounded-2xl flex items-center justify-center text-2xl mb-4">📊</div>
+                            <h3 class="heading-font font-bold text-lg">Data & Analytics</h3>
+                            <p class="text-xs text-slate-500 mt-1">Métricas de Performance e Logs do Diário.</p>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Recomposta Dinamicamente -->
+                    <div id="timeline-container" class="space-y-6"></div>
+                </div>
+
+                <!-- Sidebar de Status -->
+                <aside class="space-y-6">
+                    <div class="glass-card p-8 rounded-[2rem] bg-slate-950 text-white">
+                        <h4 class="heading-font font-bold mb-6 text-emerald-400 uppercase text-xs tracking-widest">Sincronização de Terminal</h4>
+                        <div class="bg-white/5 p-6 rounded-2xl border border-white/10 flex flex-col items-center mb-6">
+                            <div class="w-32 h-32 border-2 border-dashed border-emerald-500/50 rounded-xl flex items-center justify-center mb-4">
+                                <span class="text-[10px] text-center font-bold text-emerald-500 px-4">AGUARDANDO QR SCAN</span>
+                            </div>
+                            <p class="text-[9px] uppercase tracking-tighter text-slate-400 font-bold">Protocolo: CCL-SEC-09</p>
+                        </div>
+                        <div class="flex justify-between text-[10px] font-black uppercase mb-2">
+                            <span>Buffer de Dados</span>
+                            <span id="progress-val">45%</span>
+                        </div>
+                        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                            <div id="progress-bar" class="bg-emerald-500 h-full transition-all duration-1000" style="width: 45%"></div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- SECÇÃO 02: MONITORIZAÇÃO (RECOMPOSIÇÃO TÉCNICA) -->
+        <section id="view-monitor" class="view-section">
+            <h2 class="heading-font text-3xl font-extrabold mb-8">Telemetria em Tempo Real</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <!-- Fórmulas e Valores Recuperados -->
+                <div class="glass-card p-6 rounded-2xl border-t-4 border-emerald-500">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase">Frequência Nominal</span>
+                    <div class="text-3xl font-bold mono-font mt-2">60.00 Hz</div>
+                    <div class="text-[9px] text-emerald-500 font-bold mt-1">Variação: ±0.01%</div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl border-t-4 border-blue-500">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase">Carga dos Geradores</span>
+                    <div class="text-3xl font-bold mono-font mt-2">1.2 GW</div>
+                    <div class="text-[9px] text-blue-500 font-bold mt-1">Status: Sincronizado</div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl border-t-4 border-purple-500">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase">Inércia de Sistema</span>
+                    <div class="text-3xl font-bold mono-font mt-2">H = 4.5s</div>
+                    <div class="text-[9px] text-purple-500 font-bold mt-1">Estabilidade: Alta</div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl border-t-4 border-amber-500">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase">Delta de Temperatura</span>
+                    <div class="text-3xl font-bold mono-font mt-2">ΔT 12°C</div>
+                    <div class="text-[9px] text-amber-500 font-bold mt-1">Arrefecimento: OK</div>
+                </div>
+            </div>
+
+            <div class="mt-10 glass-card p-10 rounded-[2.5rem] bg-slate-50 border-dashed border-2 flex flex-col items-center justify-center min-h-[400px]">
+                <div class="w-20 h-20 bg-white rounded-full shadow-inner flex items-center justify-center text-3xl mb-6">🌐</div>
+                <h3 class="heading-font font-bold text-xl text-slate-900">Mapa de Fluxo Energético</h3>
+                <p class="text-slate-500 max-w-sm text-center mt-3 text-sm">Visualização dinâmica dos nós de distribuição industrial. Ative o Web AR para sobreposição holográfica.</p>
+                <button class="mt-6 bg-slate-900 text-white px-8 py-3 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-emerald-600 transition-all">Iniciar Visualização AR</button>
+            </div>
+        </section>
+
+        <!-- SECÇÃO 03: INFRAESTRUTURA (DETALHES RECOMPOSIÇÃO) -->
+        <section id="view-infra" class="view-section">
+            <h2 class="heading-font text-3xl font-extrabold mb-8">Arquitetura do Core Engine</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <div class="glass-card p-8 rounded-3xl">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center text-xl">💧</div>
+                        <h3 class="heading-font font-bold text-xl">Nó Hídrico de Arrefecimento</h3>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                            <span class="text-sm font-bold text-slate-600">Fluxo Nominal (Primary)</span>
+                            <span class="mono-font font-bold text-blue-600">35,000 L/min</span>
+                        </div>
+                        <div class="flex justify-between items-center p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                            <span class="text-sm font-bold text-slate-600">Pressão de Saída</span>
+                            <span class="mono-font font-bold text-blue-600">4.2 bar</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 italic mt-4">* Sistema integrado com purificação por osmose reversa na camada 03.</p>
+                    </div>
+                </div>
+
+                <div class="glass-card p-8 rounded-3xl">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center text-xl">🌿</div>
+                        <h3 class="heading-font font-bold text-xl">Bio-Integração e Sustentabilidade</h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="p-4 bg-emerald-50/50 rounded-2xl">
+                            <span class="text-[10px] font-bold text-emerald-700 uppercase">Eficiência Térmica</span>
+                            <div class="text-2xl font-black mt-1">94%</div>
+                        </div>
+                        <div class="p-4 bg-emerald-50/50 rounded-2xl">
+                            <span class="text-[10px] font-bold text-emerald-700 uppercase">CO2 Offset</span>
+                            <div class="text-2xl font-black mt-1">12t/mês</div>
+                        </div>
+                    </div>
+                    <p class="mt-6 text-sm text-slate-500 leading-relaxed">Utilizamos fachadas bioclimáticas que atuam como trocadores de calor naturais, reduzindo a carga nos compressores principais em 22%.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECÇÃO 04: DIÁRIO DE BORDO (CONTEÚDO RECUPERADO) -->
+        <section id="view-diario" class="view-section">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="heading-font text-3xl font-extrabold">Diário de Bordo</h2>
+                    <p class="text-slate-500 text-sm">Registos do Core Engine • Logs de Segurança e Manutenção</p>
+                </div>
+                <div class="flex gap-2">
+                    <button class="bg-slate-100 text-slate-600 px-4 py-2 rounded-lg text-xs font-bold hover:bg-slate-200">Exportar CSV</button>
+                    <button class="bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-emerald-600 transition-all">+ Novo Log</button>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Logs Detalhados Recompostos -->
+                <div class="glass-card p-6 rounded-2xl flex gap-6 border-l-4 border-emerald-500">
+                    <div class="mono-font text-xs font-bold text-slate-400 pt-1">HOJE · 10:24</div>
+                    <div>
+                        <span class="text-[9px] font-black text-emerald-600 uppercase tracking-widest bg-emerald-50 px-2 py-0.5 rounded">Operação Sucedida</span>
+                        <h4 class="font-bold text-slate-800 mt-1 uppercase text-xs tracking-wider">Ajuste de Inércia Térmica</h4>
+                        <p class="text-sm text-slate-500 mt-1">Compensação automática de fase ativada para absorver o pico de consumo do Setor 07. Estabilidade de 60Hz mantida.</p>
+                    </div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl flex gap-6 border-l-4 border-blue-500 opacity-80">
+                    <div class="mono-font text-xs font-bold text-slate-400 pt-1">ONTEM · 15:40</div>
+                    <div>
+                        <span class="text-[9px] font-black text-blue-600 uppercase tracking-widest bg-blue-50 px-2 py-0.5 rounded">Manutenção</span>
+                        <h4 class="font-bold text-slate-800 mt-1 uppercase text-xs tracking-wider">Calibração de Sensores Bio</h4>
+                        <p class="text-sm text-slate-500 mt-1">Atualização do firmware nos sensores de humidade do Jardim Vertical Camada 02. Sincronização AR concluída.</p>
+                    </div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl flex gap-6 border-l-4 border-slate-300 opacity-60">
+                    <div class="mono-font text-xs font-bold text-slate-400 pt-1">02 JAN · 09:00</div>
+                    <div>
+                        <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest bg-slate-100 px-2 py-0.5 rounded">Rotina</span>
+                        <h4 class="font-bold text-slate-800 mt-1 uppercase text-xs tracking-wider">Verificação de Criptografia</h4>
+                        <p class="text-sm text-slate-500 mt-1">Hash de integridade do Terminal Dala verificado. Sem anomalias no tráfego do Engine Core.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER OPERACIONAL -->
+    <footer class="bg-white border-t border-slate-200 py-16">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12">
+            <div class="col-span-1">
+                <div class="flex items-center gap-2 mb-6">
+                    <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center text-white text-[10px] font-black">CCL</div>
+                    <span class="heading-font font-bold text-lg">Core Engine</span>
+                </div>
+                <p class="text-slate-400 text-xs leading-relaxed">Centro de Comando de Logística e Engenharia Industrial. Integrando tecnologia e sustentabilidade para o futuro industrial.</p>
+            </div>
+            <div>
+                <h4 class="font-black text-[10px] uppercase tracking-[0.2em] text-slate-900 mb-6">Documentação</h4>
+                <ul class="text-xs text-slate-500 space-y-3 font-medium">
+                    <li class="hover:text-emerald-500 cursor-pointer">Manuais de Operação</li>
+                    <li class="hover:text-emerald-500 cursor-pointer">Protocolos de Segurança</li>
+                    <li class="hover:text-emerald-500 cursor-pointer">Esquemas de Rede</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-black text-[10px] uppercase tracking-[0.2em] text-slate-900 mb-6">Sistemas</h4>
+                <ul class="text-xs text-slate-500 space-y-3 font-medium">
+                    <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span> Monitorização Real-Time</li>
+                    <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span> Bio-Infra Arrefecimento</li>
+                    <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span> Sincronia 60Hz</li>
+                </ul>
+            </div>
+            <div class="bg-slate-50 p-6 rounded-3xl border border-slate-100">
+                <h4 class="font-black text-[10px] uppercase tracking-[0.2em] text-slate-900 mb-4">Estado Global</h4>
+                <div class="flex items-center gap-2 text-emerald-600 font-bold text-xs">
+                    <span class="status-pulse"></span> OPERACIONAL
+                </div>
+                <p class="text-[10px] text-slate-400 mt-2">Versão do Sistema: 0.9.42-Beta</p>
+                <p class="text-[10px] text-slate-400">Última Sincronização: Há 2 min</p>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-6 mt-16 pt-8 border-t border-slate-100 flex justify-between items-center">
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">© 2025 CCL CORE ENGINE • AFROKÓDICA LABS</span>
+            <div class="flex gap-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                <span class="hover:text-slate-900 cursor-pointer">Privacidade</span>
+                <span class="hover:text-slate-900 cursor-pointer">Legal</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL DE OPERAÇÕES -->
+    <div id="panel-ops" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[100] hidden items-center justify-center p-6">
+        <div class="bg-white max-w-lg w-full rounded-[2.5rem] p-10 relative shadow-2xl">
+            <button onclick="toggleModal('panel-ops')" class="absolute top-8 right-8 text-slate-400 hover:text-slate-950 transition-colors font-bold text-xl">✕</button>
+            <h2 class="heading-font text-2xl font-black mb-2">Painel de Controlo</h2>
+            <p class="text-slate-500 text-sm mb-8">Ações rápidas para gerenciamento do Core.</p>
+            
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100 flex flex-col items-center gap-3 cursor-pointer hover:bg-emerald-50 transition-colors group">
+                    <span class="text-2xl">📸</span>
+                    <span class="text-[10px] font-black uppercase tracking-widest text-slate-900">QR Connect</span>
+                </div>
+                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100 flex flex-col items-center gap-3 cursor-pointer hover:bg-blue-50 transition-colors group">
+                    <span class="text-2xl">🔄</span>
+                    <span class="text-[10px] font-black uppercase tracking-widest text-slate-900">Forçar Sincro</span>
+                </div>
+            </div>
+
+            <div class="bg-emerald-950 text-white p-6 rounded-3xl flex items-center justify-between">
+                <div>
+                    <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest mb-1">Status da Rede</div>
+                    <div class="font-black text-lg">ESTÁVEL (60.0Hz)</div>
+                </div>
+                <div class="w-12 h-12 rounded-full border-4 border-emerald-500/30 flex items-center justify-center">
+                    <div class="status-pulse"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados Recompostos para a Timeline
+        const ROADS = {
+            tech: [
+                { title: "Verificação de Inércia", time: "05 min", desc: "Análise da constante H = 4.5s para suporte a flutuações de rede industrial." },
+                { title: "Sincronia de Fase", time: "10 min", desc: "Calibração dos Geradores Sincro para alinhamento exato a 60.00Hz." }
+            ],
+            energy: [
+                { title: "Mapeamento de Carga", time: "15 min", desc: "Distribuição inteligente de GW entre as zonas de processamento pesado." },
+                { title: "Filtro de Harmónicos", time: "05 min", desc: "Limpeza de ruído elétrico na rede secundária para proteger sensores AR." }
+            ],
+            infra: [
+                { title: "Auditoria Hídrica", time: "12 min", desc: "Verificação da pressão em bar dos trocadores de calor do Core." },
+                { title: "Saúde Bio-Ambiental", time: "08 min", desc: "Monitorização dos níveis de humidade e eficiência térmica das fachadas verdes." }
+            ],
+            data: [
+                { title: "Consolidação de Logs", time: "05 min", desc: "Verificação das entradas do Diário de Bordo e hashes de integridade." },
+                { title: "Visualização Analytics", time: "10 min", desc: "Geração de relatórios de eficiência energética e telemetria global." }
+            ]
+        };
+
+        function switchView(viewId) {
+            // Alterna visibilidade
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(`view-${viewId}`);
+            if (target) target.classList.add('active');
+
+            // Atualiza navegação
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            const nav = document.getElementById(`nav-${viewId}`);
+            if (nav) nav.classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        let currentProfile = 'data';
+
+        function selectProfile(p) {
+            currentProfile = p;
+            document.querySelectorAll('[id^="profile-"]').forEach(el => {
+                el.classList.remove('border-emerald-500', 'bg-emerald-50/20');
+                el.classList.add('border-transparent');
+                const icon = el.querySelector('.w-12');
+                if (icon) icon.classList.remove('bg-emerald-500', 'text-white');
+                if (icon) icon.classList.add('bg-slate-50');
+            });
+
+            const active = document.getElementById(`profile-${p === 'infra' ? 'infra-card' : p}`);
+            if (active) {
+                active.classList.add('border-emerald-500', 'bg-emerald-50/20');
+                active.classList.remove('border-transparent');
+                const icon = active.querySelector('.w-12');
+                if (icon) {
+                    icon.classList.add('bg-emerald-500', 'text-white');
+                    icon.classList.remove('bg-slate-50');
+                }
+            }
+            renderTimeline();
+            updateProgress(Math.floor(Math.random() * 30) + 40);
+        }
+
+        function renderTimeline() {
+            const container = document.getElementById('timeline-container');
+            const data = ROADS[currentProfile];
+            if (!container) return;
+            
+            container.innerHTML = `
+                <div class="flex items-center gap-3 mb-8">
+                    <h3 class="heading-font font-black text-xs uppercase tracking-[0.3em] text-slate-400">Protocolo Selecionado</h3>
+                    <div class="h-[1px] bg-slate-200 flex-grow"></div>
+                </div>
+            ` + data.map((item, idx) => `
+                <div class="flex gap-6 group">
+                    <div class="flex flex-col items-center">
+                        <div class="w-10 h-10 rounded-2xl ${idx === 0 ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-400'} flex items-center justify-center font-black text-sm transition-all group-hover:scale-110">
+                            0${idx + 1}
+                        </div>
+                        ${idx < data.length - 1 ? '<div class="w-[2px] h-12 bg-slate-100 my-2"></div>' : ''}
+                    </div>
+                    <div class="pb-10">
+                        <div class="flex items-center gap-4 mb-2">
+                            <h4 class="font-bold text-slate-900 uppercase text-sm tracking-tight">${item.title}</h4>
+                            <span class="mono-font text-[9px] font-black text-emerald-500 bg-emerald-50 px-2 py-0.5 rounded">${item.time}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed max-w-md">${item.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateProgress(val) {
+            const bar = document.getElementById('progress-bar');
+            const txt = document.getElementById('progress-val');
+            if (bar) bar.style.width = val + '%';
+            if (txt) txt.innerText = val + '%';
+        }
+
+        function toggleModal(id) {
+            const m = document.getElementById(id);
+            if (m.classList.contains('hidden')) {
+                m.classList.remove('hidden');
+                m.classList.add('flex');
+            } else {
+                m.classList.add('hidden');
+                m.classList.remove('flex');
+            }
+        }
+
+        window.onload = () => {
+            selectProfile('data');
+            // Simulação de telemetria ativa
+            setInterval(() => {
+                if (Math.random() > 0.7) updateProgress(Math.floor(Math.random() * 5) + 45);
+            }, 3000);
+        };
+    </script>
+</body>
+</html>
